@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Materials>
 	<Material>
-		<SIMap Name="8723000.dds" mc="0"/>
-		<BaseColorMap Name="8723001.dds" mc="0"/>
-		<RMMap Name="8723002.dds" mc="0"/>
+		<BaseColorMap Name="9424000.dds" mc="0"/>
 		<Property Opacity="100"/>
 		<Property ViewDependentOpacity="0"/>
 		<Property VertexNoise="None"/>
@@ -27,7 +25,7 @@
 		<Property AnimationFramesX="1"/>
 		<Property AnimationFramesY="1"/>
 		<Property AnimationTime="0"/>
-		<Property StretchFactor1="0.213857"/>
+		<Property StretchFactor1="1.345081"/>
 		<Property StretchFactor2="1.000000"/>
 		<Property TerrainDistortedMesh="0"/>
 		<Property Deposition="0"/>
@@ -52,8 +50,7 @@
 		<Property Colors="1"/>
 	</Material>
 	<Material>
-		<BaseColorMap Name="8723003.dds" mc="0"/>
-		<RMMap Name="8723004.dds" mc="0"/>
+		<BaseColorMap Name="9424001.dds" mc="0"/>
 		<Property Opacity="100"/>
 		<Property ViewDependentOpacity="0"/>
 		<Property VertexNoise="None"/>
@@ -77,7 +74,7 @@
 		<Property AnimationFramesX="1"/>
 		<Property AnimationFramesY="1"/>
 		<Property AnimationTime="0"/>
-		<Property StretchFactor1="1.800572"/>
+		<Property StretchFactor1="1.710359"/>
 		<Property StretchFactor2="1.000000"/>
 		<Property TerrainDistortedMesh="0"/>
 		<Property Deposition="0"/>
@@ -102,8 +99,7 @@
 		<Property Colors="1"/>
 	</Material>
 	<Material>
-		<BaseColorMap Name="8723005.dds" mc="0"/>
-		<RMMap Name="8723006.dds" mc="0"/>
+		<BaseColorMap Name="9424002.dds" mc="0"/>
 		<Property Opacity="100"/>
 		<Property ViewDependentOpacity="0"/>
 		<Property VertexNoise="None"/>
@@ -127,7 +123,7 @@
 		<Property AnimationFramesX="1"/>
 		<Property AnimationFramesY="1"/>
 		<Property AnimationTime="0"/>
-		<Property StretchFactor1="0.795847"/>
+		<Property StretchFactor1="0.671792"/>
 		<Property StretchFactor2="1.000000"/>
 		<Property TerrainDistortedMesh="0"/>
 		<Property Deposition="0"/>
@@ -152,7 +148,7 @@
 		<Property Colors="1"/>
 	</Material>
 	<Material>
-		<BaseColorMap Name="8723007.dds" mc="0"/>
+		<BaseColorMap Name="9424003.dds" mc="0"/>
 		<Property Opacity="100"/>
 		<Property ViewDependentOpacity="0"/>
 		<Property VertexNoise="None"/>
@@ -176,7 +172,7 @@
 		<Property AnimationFramesX="1"/>
 		<Property AnimationFramesY="1"/>
 		<Property AnimationTime="0"/>
-		<Property StretchFactor1="1.677468"/>
+		<Property StretchFactor1="0.812014"/>
 		<Property StretchFactor2="1.000000"/>
 		<Property TerrainDistortedMesh="0"/>
 		<Property Deposition="0"/>
@@ -201,7 +197,7 @@
 		<Property Colors="1"/>
 	</Material>
 	<Material>
-		<BaseColorMap Name="8723008.dds" mc="0"/>
+		<BaseColorMap Name="9424004.dds" mc="0"/>
 		<Property Opacity="100"/>
 		<Property ViewDependentOpacity="0"/>
 		<Property VertexNoise="None"/>
@@ -209,7 +205,7 @@
 		<Property ReceiveShadow="1"/>
 		<Property SpecialType="None"/>
 		<Property ShadowBias="Medium"/>
-		<Property AlphaTestValue="145"/>
+		<Property AlphaTestValue="128"/>
 		<Property TwoSidedShading="0"/>
 		<Property DisableTwoSidedNormals="0"/>
 		<Property TerrainDistortedBlendNormals="0"/>
@@ -219,13 +215,13 @@
 		<Property VOffset="0.000000"/>
 		<Property USize="1.000000"/>
 		<Property VSize="1.000000"/>
-		<Property BlendType="Glass"/>
+		<Property BlendType="None"/>
 		<Property Distortion="0"/>
-		<Property DepthSoftness="-2.630000"/>
+		<Property DepthSoftness="0.000000"/>
 		<Property AnimationFramesX="1"/>
 		<Property AnimationFramesY="1"/>
 		<Property AnimationTime="0"/>
-		<Property StretchFactor1="1.727149"/>
+		<Property StretchFactor1="1.291874"/>
 		<Property StretchFactor2="1.000000"/>
 		<Property TerrainDistortedMesh="0"/>
 		<Property Deposition="0"/>
@@ -250,4 +246,4 @@
 		<Property Colors="1"/>
 	</Material>
 </Materials>
-<!-- Exported to Build (696293267)-->
+<!-- Exported to Build (691298788)-->

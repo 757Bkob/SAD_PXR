@@ -9,6 +9,7 @@ MapVar("Px_black_market_rapport",0)
 -- Ship orbit overhaul
 MapVar("Px_ship_logs",{})
 -- Tutorials // hints // meta
+MapVar("Px_hire_temp",'none')
 MapVar("Px_hire_source",'none')
 MapVar("Px_hire_dispo",'none')
 MapVar("Px_tut",false)
@@ -21,6 +22,9 @@ MapVar("Animal_override",false)
 MapVar("Animal_override_attempted",false)
 MapVar("Animal_temperament_attempted",false)
 MapVar("Animal_temperament_overrive",false)
+
+-- get saved game's mooon
+-- Presets.MoonDef.Default[Game.moon]
 
 function SavegameFixups.PXFixes()
 	local toBurn = {"BrightMind","EncryptionExpert","HighRisk"}
@@ -53,6 +57,36 @@ function SavegameFixups.PXFixes()
 			--print("MinTimeBetweenAttacks reset because it was above max!")
 			Game:SetCooldown("MinTimeBetweenAttacks", MoonInstance.AttackCooldownMin, true)
 		end
+	end
+end
+
+function SavegameFixups.HorrorTooEarly()
+	local horror_colonist = MapGetFirst(true,'Human',function(human)
+		if human:HasTrait('x_Haunted') and human:HasTrait('x_inspiredTrait') then
+			return true
+		end
+	end)
+	local count_inspired = MapCount(true,'Human',function(human)
+		if human:HasTrait('x_Haunted') and human:HasTrait('x_inspiredTrait') then
+			return true
+		end
+	end)
+	if horror_colonist and count_inspired <= 4 then
+		horror_colonist:SetTrait('x_Haunted', false, true)
+		horror_colonist:SetTrait('x_inspiredTrait',false,true)
+		local swap_events = {'x_inspired_gen_1','x_inspired_gen_2','x_inspired_gen_4','x_inspired_gen_5','x_inspired_gen_6','x_inspired_gen_7','x_inspired_gen_8'}
+		local event = AsyncRand(#swap_events)
+		ForceActivateStoryBit(swap_events[event],horror_colonist,true,false,true)
+		local sid = "x_inspired_gen_3"
+		local storybit = StoryBits[sid]
+		if storybit and StoryBits[sid].Enabled then
+			g_StoryBitStates[sid] = nil
+			g_StoryBitsLoaded[sid] = nil
+			StoryBitState:new{ id = sid }
+		end
+	elseif horror_colonist then
+		horror_colonist:SetTrait('x_Haunted', false, true)
+		horror_colonist:SetTrait('x_Haunted', true, true)
 	end
 end
 
@@ -260,7 +294,8 @@ function px_select_colonist(hire_method)
 	local pool = hirable(hire_method)
 	local id = #pool == 1 and pool[1] or table.rand(pool, InteractionRand(nil, "SpawnSurvivor"))
 	set_dispo(id)
-	px_map_upsert('hire_temp',id)
+	--px_map_upsert('hire_temp',id)
+	Px_hire_temp = id
 end
 
 function are_prereqs_loaded()
@@ -557,7 +592,8 @@ function px_hire_skill(skill)
 	end
 	local id_to_spawn = #fin_spawn_pool == 1 and fin_spawn_pool[1] or table.rand(fin_spawn_pool, InteractionRand(nil, "SpawnSurvivor"))
 	set_dispo(id_to_spawn)
-	px_map_upsert('hire_temp',id_to_spawn)
+	--px_map_upsert('hire_temp',id_to_spawn)
+	Px_hire_temp = id_to_spawn
 end
 
 function TFormat.not_enough_droid_repair(context_obj)
@@ -579,7 +615,7 @@ function TFormat.px_gal_human(context_obj,pct,free)
 end
 
 function TFormat.best_two_skill(context_obj)
-	local id = Hire_temp or nil
+	local id = Px_hire_temp or nil
 	if not id then return T{121110090813,'ERROR'} end
 	local def = CharacterDefs[id]
 	local best_all = def:GetUIBestSkills(3)
@@ -597,7 +633,7 @@ function TFormat.faction_list(context_obj)
 end
 
 function TFormat.hire_echo_name(context_obj)
-	local id = Hire_temp or nil
+	local id = Px_hire_temp or nil
 	if not id then return T{121110090813,'ERROR'} end
 	local def = CharacterDefs[id]
 	local fn = def.FirstName
@@ -606,7 +642,7 @@ function TFormat.hire_echo_name(context_obj)
 end
 
 function TFormat.hire_echo_description(context_obj)
-	local id = Hire_temp or nil
+	local id = Px_hire_temp or nil
 	if not id then return T{121110090813,'ERROR'} end
 	local def = CharacterDefs[id]
 	return T{121110090808, "<Description>", Description = def.Headline}
@@ -640,14 +676,64 @@ local function px_full()
 	CreateGameTimeThread(function()
 		Sleep(day_duration)
 		are_prereqs_loaded()
+		Refresh_ship_list()
+		Check_for_unknown_ships()
 	end)
-	Refresh_ship_list()
-	Check_for_unknown_ships()
 	return
 end
 
 OnMsg.LoadGame = px_full
 OnMsg.GameStarted = px_full
+
+function PXR_complete_random_empire_civ_tech(colonist)
+	local researchable = {}
+	local player = player or UIPlayer
+	local presets = table.icopy(Presets.Tech.Trade)
+	table.shuffle(presets, InteractionRand(nil, "CompleteEmpireCiv"))
+	for _, preset in ipairs(presets) do
+		if MatchGameScenarioTags(preset.AllowedInScenarios) then
+			-- Valid responses are enabled, locked, or hidden
+			local state, _ GetPresetLockStateAndText(preset,player)
+			local in_research_queue = UIPlayer.research_center:TechQueueIndex(preset.id)
+			if state == 'enabled' and not in_research_queue then
+				colonist:ResearchTech(preset.id, false, T(998310530054, "Colonist Secret Knowledge: <em><TechName></em>"))
+			end
+		end
+	end
+end
+
+function PXR_at_least_one_plant_undiscovered()
+	local player = UIPlayer
+	local research_center = player and player.research_center
+	if not research_center or not player then
+		return false
+	end
+	local techs = {}
+	for _, tech in ipairs(Presets.Tech.Field) do
+		local researched = not research_center:IsTechResearched(tech.id)
+		local res = Presets.Tech.Field[tech.id].FieldResearchTemplateExpression
+		local is_plantable = res and res.CanFarm
+		if researched and is_plantable then
+			if GetPresetLockStateAndText(tech, player) == "enabled" then
+				techs[#techs + 1] = tech
+			end
+		end
+	end
+	if #tech == 0 then
+		return false
+	else
+		return tech
+	end
+end
+
+function PXR_Discover_random_plant(colonist)
+	local discoverable = PXR_at_least_one_plant_undiscovered()
+	if not discoverable or not colonist then return end
+	local tech = target:TableRand(discoverable, "NaturalCuriosity")
+	if tech then
+		colonist:ResearchTech(tech.id, false, T(998310530054, "Colonist Secret Knowledge: <em><TechName></em>"))
+	end
+end
 
 
 function PXR_Repair_Drain(bench,unit,slots)
@@ -798,3 +884,42 @@ function PXR_Repair_Repair(bench,unit,slots)
 		end
 	end
 end
+
+DefineClass.FactionPreset = {
+	__parents = {"ListPreset"},
+	properties = {
+		{ category = "Faction",	id = "related_nest", name = "Related Nesting Species", editor = "preset_id", default = false, modifiable = true, base_class = "NestingSpeciesPreset"},
+		{ category = "Faction",	id = "faction_name", name = "Faction Name", editor = "text", default = false, modifiable = true, base_class = "NestingSpeciesPreset"},
+		{ category = "Faction", id = "anger_storybits", name = "Story bits when enemy", editor = "nested_list", default = false, help = function(obj, prop_meta) return ListChances(obj[prop_meta.id], "Weight") end, base_class = "ExpeditionStoryBitWeight", inclusive = true, },
+		{ category = "Faction", id = "happy_storybits", name = "Story bits when allied", editor = "nested_list", default = false, help = function(obj, prop_meta) return ListChances(obj[prop_meta.id], "Weight") end, base_class = "ExpeditionStoryBitWeight", inclusive = true, },
+		{ category = "Faction",	id = "enemy_faction", name = "Enemy faction", editor = "preset_id", default = false, modifiable = true, base_class = "FactionPreset"},
+	},
+}
+
+DefineModItemPreset("FactionPreset", { EditorName = "Faction", EditorSubmenu = "Gameplay" })
+
+
+function Get_faction_presets()
+	local to_return = {}
+	local entries = #Presets.FactionPreset.Default
+	for i = 1, entries do
+		local faction = Presets.FactionPreset.Default[i]
+		if faction.id then
+			table.insert_unique(to_return, faction.id)
+		end
+	end
+	return to_return
+end
+
+DefineClass.LoyaltyBarPreset = {
+	__parents = { "ListPreset", },
+	properties = {
+		{ category = "Faction",	id = "faction_one",	name = "Faction 1", editor = "choice", default = false, items = function() return Get_faction_presets() end, help = "What faction the colonist will be loyal too at a high value.", },
+		{ category = "Faction", id = "faction_two", name = "Faction 2 (Optional)", editor = "choice", default = false, items = function() return Get_faction_presets() end, help = "What faction the colonist will be loyal too at a low value. Set to showcase opposing factions.",},
+		{ category = "Faction", id = "hidden_until", name = "Faction 2 (Optional)", editor = "choice", default = false, items = function() return Get_faction_presets() end, help = "What faction the colonist will be loyal too at a low value. Set to showcase opposing factions.",},
+		{ category = "Stats", 	id = "start_value", name = "Starting loyalty", editor = "choice", default = false, items = function() return ClassDescendantsList('TerritorialNest') end , help = "What nest is related to this species.",},
+		{ category = "Stats", 	id = "max_value",	name = "Max Loyalty", editor = "nested_list", default = false, base_class = "ResAmount", template = true, help = "Amount of a specific resource to trigger an aggression event.", },
+		{ category = "Stats", 	id = "min_value",	name = "Min Loyalty", editor = "choice", default = false, items = function() return ClassDescendantsList('NestSpore') end, template = true, help = "The spore buildings this species stores resources in.", },
+		{ category = "Stats", 	id = "min_change",	name = "Minumum Change", editor = "choice", default = false, items = function() return ClassDescendantsList('NestSpore') end, template = true, help = "The spore buildings this species stores resources in.", },
+	},
+}

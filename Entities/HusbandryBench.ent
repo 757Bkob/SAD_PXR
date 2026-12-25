@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity path="" name="HusbandryBench">
+	<state id="idle">
+		<mesh_ref ref="HusbandryBench"/>
+	</state>
+	<mesh_description id="HusbandryBench">
+		<lod idx="0" distance="0">
+			<mesh file="Meshes/HusbandryBench_HusbandryBench.m.hgm"/>
+			<material file="Materials/HusbandryBench_HusbandryBench.mtl"/>
+			<bsphere value="0.000,-13.068,149.970,266.943"/>
+			<box min="-202.014,-163.068,-9.543" max="202.014,136.932,309.483"/>
+			<src file="C:/Users/User/AppData/Roaming/Stranded - Alien Dawn/ModAssets/FBX/.fbx"/>
+		</lod>
+	</mesh_description>
+</entity>

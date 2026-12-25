@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity path="" name="">
+	<state id="idle">
+		<mesh_ref ref="OrganFridge"/>
+	</state>
+	<mesh_description id="OrganFridge">
+		<lod idx="0" distance="0">
+			<mesh file="Meshes/OrganFridge_OrganFridge.m.hgm"/>
+			<material file="Materials/OrganFridge_OrganFridge.mtl"/>
+			<bsphere value="29.546,0.000,75.000,108.915"/>
+			<box min="-39.039,-51.935,-9.709" max="98.131,51.935,159.709"/>
+			<src file="C:/Users/User/AppData/Roaming/Stranded - Alien Dawn/ModAssets/FBX/resized_fridge.fbx"/>
+		</lod>
+		<surf type="collision" name="PVS" points="-30.480,45.720,-45.720;-30.480,-45.720,45.720;-30.480,-45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="-30.480,-45.720,45.720;-30.480,45.720,-45.720;-30.480,45.720,45.720"/>
+		<surf type="collision" name="PVS" points="91.440,-45.720,-45.720;-30.480,45.720,-45.720;-30.480,-45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="-30.480,-45.720,-45.720;91.440,-45.720,45.720;91.440,-45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="91.440,-45.720,45.720;-30.480,-45.720,-45.720;-30.480,-45.720,45.720"/>
+		<surf type="collision" name="PVS" points="-30.480,-45.720,45.720;91.440,45.720,45.720;91.440,-45.720,45.720"/>
+		<surf type="collision" name="PVS" points="91.440,45.720,45.720;91.440,-45.720,-45.720;91.440,-45.720,45.720"/>
+		<surf type="collision" name="PVS" points="91.440,45.720,-45.720;-30.480,45.720,45.720;-30.480,45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="91.440,-45.720,-45.720;91.440,45.720,-45.720;-30.480,45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="91.440,-45.720,-45.720;91.440,45.720,45.720;91.440,45.720,-45.720"/>
+		<surf type="collision" name="PVS" points="-30.480,45.720,45.720;91.440,45.720,45.720;-30.480,-45.720,45.720"/>
+		<surf type="collision" name="PVS" points="-30.480,45.720,45.720;91.440,45.720,-45.720;91.440,45.720,45.720"/>
+		<surf_hash type="collision" value="2951078491"/>
+	</mesh_description>
+</entity>

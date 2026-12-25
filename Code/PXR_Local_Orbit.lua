@@ -1,47 +1,47 @@
 function SavegameFixups.PXR_Orbit_Cleanup()
-	if Px_col_ship or MapVarValues['px_col_ship'] then
+	if (MapVars['Px_col_ship'] and Px_col_ship) or MapVarValues['px_col_ship'] then
 		Px_ship_logs['ColonyShip']['orbit'] = (Px_col_ship or MapVarValues['px_col_ship'])
 	end
-	if Px_col_trade or MapVarValues['px_col_trade'] then
+	if (MapVars['Px_col_trade'] and Px_col_trade) or MapVarValues['px_col_trade'] then
 		Px_ship_logs['ColonyShip']['trade'] = Px_col_trade or MapVarValues['px_col_trade']
 	end
-	if Px_col_hire or MapVarValues['px_col_hire'] then
+	if (MapVars['Px_col_hire'] and Px_col_hire) or MapVarValues['px_col_hire'] then
 		Px_ship_logs['ColonyShip']['hire'] = Px_col_hire or MapVarValues['px_col_hire']
 	end
-	if Px_navy_ship or MapVarValues['px_col_ship'] then
+	if (MapVars['Px_navy_ship'] and Px_navy_ship) or MapVarValues['px_col_ship'] then
 		Px_ship_logs['Battleship']['orbit'] = Px_navy_ship or MapVarValues['px_col_ship']
 	end
-	if Px_navy_trade or MapVarValues['px_navy_trade'] then
+	if (MapVars['Px_navy_trade'] and Px_navy_trade) or MapVarValues['px_navy_trade'] then
 		Px_ship_logs['Battleship']['trade'] = Px_navy_trade or MapVarValues['px_navy_trade']
 	end
-	if Px_navy_hire or MapVarValues['px_navy_hire'] then
+	if (MapVars['Px_navy_hire'] and Px_navy_hire) or MapVarValues['px_navy_hire'] then
 		Px_ship_logs['Battleship']['hire'] = Px_navy_hire or MapVarValues['px_navy_hire']
 	end
-	if Px_smuggle_ship or MapVarValues['px_smuggle_ship'] then
+	if (MapVars['Px_smuggle_ship'] and Px_smuggle_ship) or MapVarValues['px_smuggle_ship'] then
 		Px_ship_logs['Smuggler']['orbit'] = Px_smuggle_ship or MapVarValues['px_smuggle_ship']
 	end
-	if Px_smuggle_trade or MapVarValues['px_smuggle_trade'] then
+	if (MapVars['Px_smuggle_trade'] and Px_smuggle_trade) or MapVarValues['px_smuggle_trade'] then
 		Px_ship_logs['Smuggler']['trade'] = Px_smuggle_trade or MapVarValues['px_smuggle_trade']
 	end
-	if Px_smuggle_hire or MapVarValues['px_smuggle_hire'] then
+	if (MapVars['Px_smuggle_hire'] and Px_smuggle_hire) or MapVarValues['px_smuggle_hire'] then
 		Px_ship_logs['Smuggler']['hire'] = Px_smuggle_hire or MapVarValues['px_smuggle_hire']
 	end
-	if Px_trade_ship or MapVarValues['px_trade_ship'] then
+	if (MapVars['Px_trade_ship'] and Px_trade_ship) or MapVarValues['px_trade_ship'] then
 		Px_ship_logs['TradeShip']['orbit'] = Px_trade_ship or MapVarValues['px_trade_ship']
 	end
-	if Px_trade_trade or MapVarValues['px_trade_trade'] then
+	if (MapVars['Px_trade_trade'] and Px_trade_trade) or MapVarValues['px_trade_trade'] then
 		Px_ship_logs['TradeShip']['trade'] = Px_trade_trade or MapVarValues['px_trade_trade']
 	end
-	if Px_trade_hire or MapVarValues['px_trade_hire'] then
+	if (MapVars['Px_trade_hire'] and Px_trade_hire) or MapVarValues['px_trade_hire'] then
 		Px_ship_logs['TradeShip']['hire'] = Px_trade_hire or MapVarValues['px_trade_hire']
 	end
-	if Px_automated_ship or MapVarValues['px_automated_ship'] then
+	if (MapVars['Px_automated_ship'] and Px_automated_ship) or MapVarValues['px_automated_ship'] then
 		Px_ship_logs['SmallCargoShip']['orbit'] = Px_automated_ship or MapVarValues['px_automated_ship']
 	end
-	if Px_automated_trade or MapVarValues['px_automated_trade'] then
+	if (MapVars['Px_automated_trade'] and Px_automated_trade) or MapVarValues['px_automated_trade'] then
 		Px_ship_logs['SmallCargoShip']['trade'] = Px_automated_trade or MapVarValues['px_automated_trade']
 	end
-	if Px_automated_hire or MapVarValues['px_automated_hire'] then
+	if (MapVars['Px_automated_hire'] and Px_automated_hire) or MapVarValues['px_automated_hire'] then
 		Px_ship_logs['SmallCargoShip']['hire'] = Px_automated_hire or MapVarValues['px_automated_hire']
 	end
 	if CheckForTradingShip() and CheckForTradingShip().preset_id and not Px_ship_logs[CheckForTradingShip().preset_id]['orbit'] then
@@ -195,16 +195,21 @@ end
 
 function TFormat.t_ship_orbit(context_obj)
 	local to_return = T{0,""}
-	if Px_smuggle_ship == 'yes' or Px_trade_ship == 'yes' or Px_automated_ship == 'yes' then
+	local col = Px_ship_logs['ColonyShip']
+	local battle = Px_ship_logs['Battleship']
+	local smuggle = Px_ship_logs['Smuggler']
+	local trade = Px_ship_logs['TradeShip']
+	local automated = Px_ship_logs['SmallCargoShip']
+	if (smuggle and smuggle['orbit']) or (trade and trade['orbit']) or (automated and automated['orbit']) then
 		to_return = to_return..T{121110090813,"Cargo Ship Detected\n"}
 	end
-	if Px_navy_ship then
+	if (battle and battle['orbit']) then
 		to_return = to_return..T{121110090814,"BattleShip Detected\n"}
 	end
-	if Px_col_ship then
+	if (col and col['orbit']) then
 		to_return = to_return..T{121110090815,"Colony Ship Detected\n"}
 	end
-	if not Px_smuggle_ship and not Px_trade_ship  and not Px_col_ship and not Px_navy_ship and not Px_automated_ship then
+	if to_return == T{0,""} then
 		to_return = to_return..T{121110090816,"No Ships Detected!\n"}
 	end
 	return to_return
